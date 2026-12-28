@@ -1,6 +1,6 @@
 {
   "name": "safe-fence",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
   "description": "Choose a collision-free Markdown block delimiter without wrapping or trimming the input.",
   "funding": "https://github.com/sponsors/Jaid",
