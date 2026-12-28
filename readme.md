@@ -2,7 +2,7 @@
 
 # safe-fence
 
-Choose a collision-free Markdown block delimiter without wrapping or trimming the input.
+Returns Markdown-style backtick fences or any valid alternative on collision
 
 ## installation
 

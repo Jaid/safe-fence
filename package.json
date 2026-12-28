@@ -2,7 +2,7 @@
   "name": "safe-fence",
   "version": "0.2.0",
   "type": "module",
-  "description": "Choose a collision-free Markdown block delimiter without wrapping or trimming the input.",
+  "description": "Returns Markdown-style backtick fences or any valid alternative on collision",
   "funding": "https://github.com/sponsors/Jaid",
   "license": "MIT",
   "repository": {
