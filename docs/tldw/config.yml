@@ -1,0 +1,10 @@
+installation:
+  type: production
+  packageManagers: [bun, npm]
+  version: false
+options:
+  style: table
+shields:
+  items: [npmLatest]
+sections:
+  license: ./license.md

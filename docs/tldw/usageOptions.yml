@@ -1,0 +1,20 @@
+characters:
+  type: ReadonlyArray<string>
+  default: ['`', '~']
+  info: Each entry must be one non-whitespace character. Pass a single entry to force that character. Only backticks and tildes are standard Markdown block fences.
+minLength:
+  type: number
+  default: 3
+  info: Minimum length, an integer ≥ 3.
+fallbackThreshold:
+  type: number
+  defaultRaw: '`minLength`'
+  info: Prefer the first character through this length, inclusive. Use a nonnegative integer. If it needs a longer run, compare all characters by length again.
+maximum:
+  type: number
+  default: 9
+  info: Maximum length for every character, including the first. Must be an integer ≥ `minLength`.
+exhaustion:
+  type: "'error' | 'null'"
+  defaultRaw: "`'error'`"
+  info: Throw a `RangeError` if no delimiter fits. Set to `'null'` to return `null` instead. Invalid options still throw.
