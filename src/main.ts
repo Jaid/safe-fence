@@ -1,27 +1,26 @@
 export type Options = {
-  /** Characters to try, in tie-breaking order. Defaults to backticks and tildes. */
-  characters?: ReadonlyArray<string>
+  /** Primary fence character. Defaults to a backtick. */
+  character?: string
   /** Throw a RangeError (default) or return null if no character fits within the maximum. */
   exhaustion?: 'error' | 'null'
-  /** Prefer the first character through this length, inclusive. Defaults to minLength. */
+  /** Alternatives in tie-breaking order. Defaults to a single tilde. Pass an empty array to disable fallbacks. */
+  fallbacks?: ReadonlyArray<string>
+  /** Prefer the primary character through this length, inclusive. Defaults to minimum. */
   fallbackThreshold?: number
   /** Maximum delimiter length, inclusive. Defaults to 9. */
   maximum?: number
   /** Minimum delimiter length. Defaults to 3. */
-  minLength?: number
+  minimum?: number
 }
 
-const defaultCharacters = ['`', '~']
-const getCandidateLengths = (input: string, characters: ReadonlyArray<string>, minLength: number, maximum: number) => {
-  if (!characters.length) {
-    throw new RangeError('Provide at least one fence character.')
-  }
+const defaultFallbacks = ['~']
+const getCandidateLengths = (input: string, candidates: ReadonlyArray<string>, minimum: number, maximum: number) => {
   const lengths = new Map<string, number>
-  for (const character of characters) {
-    if (!/^\S$/u.test(character)) {
+  for (const character of candidates) {
+    if (typeof character !== 'string' || !/^\S$/u.test(character)) {
       throw new RangeError('Each fence character must be a single non-whitespace code point.')
     }
-    lengths.set(character, minLength)
+    lengths.set(character, minimum)
   }
   for (const match of input.matchAll(/^ {0,3}((\S)\2{2,})/gmu)) {
     const run = match[1]!
@@ -45,12 +44,12 @@ const getCandidateLengths = (input: string, characters: ReadonlyArray<string>, m
 function getFence(input: string, options?: Options & {exhaustion?: 'error'}): string
 function getFence(input: string, options?: Options): string | null
 function getFence(input: string, options: Options = {}): string | null {
-  const {characters = defaultCharacters, minLength = 3, maximum = 9, fallbackThreshold = minLength, exhaustion = 'error'} = options
-  if (!Number.isSafeInteger(minLength) || minLength < 3) {
-    throw new RangeError('minLength must be an integer of at least 3.')
+  const {character = '`', fallbacks = defaultFallbacks, minimum = 3, maximum = 9, fallbackThreshold = minimum, exhaustion = 'error'} = options
+  if (!Number.isSafeInteger(minimum) || minimum < 3) {
+    throw new RangeError('minimum must be an integer of at least 3.')
   }
-  if (!Number.isSafeInteger(maximum) || maximum < minLength) {
-    throw new RangeError('maximum must be an integer at least as large as minLength.')
+  if (!Number.isSafeInteger(maximum) || maximum < minimum) {
+    throw new RangeError('maximum must be an integer at least as large as minimum.')
   }
   if (!Number.isSafeInteger(fallbackThreshold) || fallbackThreshold < 0) {
     throw new RangeError('fallbackThreshold must be a nonnegative integer.')
@@ -58,16 +57,16 @@ function getFence(input: string, options: Options = {}): string | null {
   if (!['error', 'null'].includes(exhaustion)) {
     throw new TypeError('exhaustion must be “error” or “null”.')
   }
-  const lengths = getCandidateLengths(input, characters, minLength, maximum)
+  const lengths = getCandidateLengths(input, [character, ...fallbacks], minimum, maximum)
   let bestCharacter = ''
   let bestLength = Infinity
-  for (const [character, length] of lengths) {
+  for (const [candidate, length] of lengths) {
     if (length >= bestLength) {
       continue
     }
-    bestCharacter = character
+    bestCharacter = candidate
     bestLength = length
-    if (length === minLength || character === characters[0] && length <= fallbackThreshold) {
+    if (length === minimum || candidate === character && length <= fallbackThreshold) {
       break
     }
   }

@@ -22,15 +22,26 @@ test('prefers the first character through the threshold, then compares all lengt
   expect(getFence('``````\n~~~~~~', options)).toBe('```````')
   expect(getFence('```````\n~~~~~~', options)).toBe('~~~~~~~')
 })
-test('applies the threshold only to the first character and never as a length cap', () => {
+test('applies the threshold only to the primary character, not to fallbacks', () => {
   const options = {
-    characters: ['~', '`', '='],
+    character: '~',
+    fallbacks: ['`', '='],
     fallbackThreshold: 5,
-    minLength: 4,
+    minimum: 4,
   }
   expect(getFence('~~~~', options)).toBe('~~~~~')
   expect(getFence('~~~~~\n````', options)).toBe('====')
   expect(getFence('~~~~~\n``````\n=======', options)).toBe('~~~~~~')
+})
+test('uses the configured primary character without changing the default fallback', () => {
+  expect(getFence('', {character: '='})).toBe('===')
+  expect(getFence('===', {character: '='})).toBe('~~~')
+  expect(getFence('~~~', {character: '~'})).toBe('~~~~')
+})
+test('respects fallback order on ties when the primary character is exhausted', () => {
+  const fallbacks = ['=', '~'] as const
+  expect(getFence('`````````', {fallbacks})).toBe('===')
+  expect(getFence('`````````\n===', {fallbacks})).toBe('~~~')
 })
 test('allows the default maximum of nine before exhausting both characters', () => {
   const input = '`````````\n~~~~~~~~'
@@ -51,7 +62,7 @@ test('enforces a custom maximum even during the first character’s priority win
 test('can extend the limit for a single character', () => {
   const input = '`'.repeat(1024)
   expect(getFence(input, {
-    characters: ['`'],
+    fallbacks: [],
     maximum: 1025,
   })).toBe(`${input}\``)
 })
@@ -62,17 +73,20 @@ test('only nullable mode needs a null check', () => {
   expectTypeOf(getFence('', {exhaustion: 'null'})).toEqualTypeOf<string | null>()
 })
 test('counts Unicode characters rather than UTF-16 code units', () => {
-  expect(getFence('  💡💡💡', {characters: ['💡']})).toBe('💡💡💡💡')
+  expect(getFence('  💡💡💡', {
+    character: '💡',
+    fallbacks: [],
+  })).toBe('💡💡💡💡')
 })
 test('rejects invalid options even in nullable mode', () => {
   // @ts-expect-error TS2769 invalid exhaustion mode from a JavaScript caller
   expect(() => getFence('', {exhaustion: 'ignore'})).toThrow(TypeError)
-  expect(() => getFence('', {characters: []})).toThrow(RangeError)
-  expect(() => getFence('', {characters: ['`', '~~']})).toThrow(RangeError)
-  expect(() => getFence('', {characters: [' ']})).toThrow(RangeError)
-  expect(() => getFence('', {minLength: 2})).toThrow(RangeError)
+  expect(() => getFence('', {character: ''})).toThrow(RangeError)
+  expect(() => getFence('', {fallbacks: ['~~']})).toThrow(RangeError)
+  expect(() => getFence('', {character: ' '})).toThrow(RangeError)
+  expect(() => getFence('', {minimum: 2})).toThrow(RangeError)
   expect(() => getFence('', {
-    minLength: 4,
+    minimum: 4,
     maximum: 3,
     exhaustion: 'null',
   })).toThrow(RangeError)

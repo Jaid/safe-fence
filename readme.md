@@ -30,7 +30,7 @@ const fence = getFence(input) // '~~~'
 const block = `${fence}md\n${input}\n${fence}`
 ```
 
-By default, the shortest safe run wins. A tie goes to the first character in `characters`. A run counts as a collision only at the start of a line after 0–3 spaces, even if more text follows. The input is never trimmed.
+By default, the shortest safe run wins. Ties favor `character`, then the entries in `fallbacks` in order. A run counts as a collision only at the start of a line after 0–3 spaces, even if more text follows. The input is never trimmed.
 
 ## options
 
@@ -40,8 +40,9 @@ To prefer backticks through length 6 and handle exhaustion yourself:
 import getFence, {type Options} from 'safe-fence'
 
 const options: Options = {
-  characters: ['`', '~'],
-  minLength: 3,
+  character: '`',
+  fallbacks: ['~'],
+  minimum: 3,
   fallbackThreshold: 6,
   maximum: 9,
   exhaustion: 'null',
@@ -53,13 +54,21 @@ getFence('``````\n~~~~~~', options) // '```````'
 getFence('`````````\n~~~~~~~~~', options) // null
 ```
 
+Changing `character` doesn’t change the default `fallbacks`. To prefer tildes and still allow backticks, set both explicitly:
+
+```ts
+getFence('~~~', {character: '~', fallbacks: ['`']}) // '```'
+getFence('~~~', {character: '~', fallbacks: []}) // '~~~~'
+```
+
 option | type | default | info
 --- | --- | --- | ---
-`characters` | `ReadonlyArray<string>` | `` ["`","~"] `` | Each entry must be one non-whitespace character. Pass a single entry to force that character. Only backticks and tildes are standard Markdown block fences.
+`character` | `string` | `` ` `` | Primary fence character. Use one non-whitespace code point. Only backticks and tildes are standard Markdown block fences.
 `exhaustion` | `'error' \| 'null'` | `'error'` | Throw a `RangeError` if no delimiter fits. Set to `'null'` to return `null` instead. Invalid options still throw.
-`fallbackThreshold` | `number` | `minLength` | Prefer the first character through this length, inclusive. Use a nonnegative integer. If it needs a longer run, compare all characters by length again.
-`maximum` | `number` | `9` | Maximum length for every character, including the first. Must be an integer ≥ `minLength`.
-`minLength` | `number` | `3` | Minimum length, an integer ≥ 3.
+`fallbacks` | `ReadonlyArray<string>` | `["~"]` | Alternative characters in tie-breaking order. Duplicates are ignored. Use `[]` to allow only the primary character.
+`fallbackThreshold` | `number` | `minimum` | Prefer the primary character through this length, inclusive. Use a nonnegative integer. If the primary character needs a longer run, compare all characters by length again.
+`maximum` | `number` | `9` | Maximum length for every character, including the primary one. Must be an integer ≥ `minimum`.
+`minimum` | `number` | `3` | Minimum length, an integer ≥ 3.
 
 ## related
 
