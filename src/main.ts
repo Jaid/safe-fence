@@ -1,15 +1,33 @@
 export type Options = {
-  /** Primary fence character. Defaults to a backtick. */
+  /**
+   * primary fence character (one non-whitespace code point)
+   * @default '`'
+   */
   character?: string
-  /** Throw a RangeError (default) or return null if no character fits within the maximum. */
+  /**
+   * whether to throw a `RangeError` or return `null` when no delimiter fits within `maximum`
+   * @default 'error'
+   */
   exhaustion?: 'error' | 'null'
-  /** Alternatives in tie-breaking order. Defaults to a single tilde. Pass an empty array to disable fallbacks. */
+  /**
+   * alternative fence characters in tie-breaking order, or `[]` to disable fallbacks
+   * @default ['~']
+   */
   fallbacks?: ReadonlyArray<string>
-  /** Prefer the primary character through this length, inclusive. Defaults to minimum. */
+  /**
+   * Prefer the primary character through this length, inclusive
+   * @default minimum
+   */
   fallbackThreshold?: number
-  /** Maximum delimiter length, inclusive. Defaults to 9. */
+  /**
+   * maximum delimiter length, inclusive
+   * @default 9
+   */
   maximum?: number
-  /** Minimum delimiter length. Defaults to 3. */
+  /**
+   * minimum delimiter length
+   * @default 3
+   */
   minimum?: number
 }
 
