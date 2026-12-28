@@ -14,7 +14,7 @@
   "sideEffects": false,
   "repository": {
     "type": "git",
-    "url": "git@github.com:Jaid/safe-fence.git"
+    "url": "git+https://github.com/Jaid/safe-fence.git"
   },
   "scripts": {
     "test": "bun test ./test"
